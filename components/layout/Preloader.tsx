@@ -30,6 +30,11 @@ const INTRO_BG = "#122423";
  */
 const CROP = { x: 264, y: 360, w: 1358, h: 288 };
 const SOURCE_W = 1920;
+/**
+ * Horizontal extent of the "Farm Out" lettering inside CROP, as fractions of
+ * CROP.w (measured from the final frame: F starts at x=619, t ends at x=1612).
+ */
+const WORDMARK = { left: (619 - 264) / 1358, right: (1612 - 264) / 1358 };
 /** When the tagline appears in the video. */
 const TAGLINE_AT_S = 1.3;
 
@@ -159,19 +164,27 @@ export function Preloader() {
                 disablePictureInPicture
                 className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0"
               />
-              <div className="flex flex-col items-center">
+              <div className="relative" style={{ width: "min(84vw, 600px)" }}>
                 <canvas
                   ref={canvasRef}
                   width={CROP.w}
                   height={CROP.h}
-                  className="pointer-events-none block h-auto"
-                  style={{ width: "min(84vw, 600px)", mixBlendMode: "lighten" }}
+                  className="pointer-events-none block h-auto w-full"
+                  style={{ mixBlendMode: "lighten" }}
                 />
+                {/* Tagline spans exactly the "Farm Out" wordmark: from the F to the final t */}
                 <p
-                  className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.42em] text-sage-300 transition-[opacity,transform] duration-700 ease-brand sm:mt-4 sm:text-[13px] md:text-[14px]"
-                  style={{ opacity: tagline ? 1 : 0, transform: tagline ? "none" : "translateY(6px)" }}
+                  className="mt-[3%] flex justify-between text-[clamp(10px,2.1vw,15px)] font-semibold uppercase leading-none text-sage-300 transition-[opacity,transform] duration-700 ease-brand"
+                  style={{
+                    marginLeft: `${WORDMARK.left * 100}%`,
+                    width: `${(WORDMARK.right - WORDMARK.left) * 100}%`,
+                    opacity: tagline ? 1 : 0,
+                    transform: tagline ? "none" : "translateY(6px)",
+                  }}
                 >
-                  {site.tagline.replace(/\.$/, "")}
+                  {Array.from(site.tagline.replace(/\.$/, "").toUpperCase()).map((ch, i) =>
+                    ch === " " ? <span key={i} className="w-[0.6em]" /> : <span key={i}>{ch}</span>,
+                  )}
                 </p>
               </div>
             </>
