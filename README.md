@@ -28,4 +28,20 @@ npm run dev
 - `app/api/quote`, `app/api/newsletter` — zod validation, honeypot, per-IP rate limit (5 / 10 min), email via nodemailer
 
 ## Env vars
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `QUOTE_TO_EMAIL`, `MAIL_FROM`
+| Name | Required | Notes |
+|---|---|---|
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | yes | SMTP account that sends the form emails (port 465 = SSL, 587 = STARTTLS) |
+| `QUOTE_TO_EMAIL` | yes | Inbox that receives quote requests and newsletter sign-ups |
+| `MAIL_FROM` | yes | Sender, e.g. `Farm Out <hello@your-domain>` (must be allowed by the SMTP provider) |
+| `NEXT_PUBLIC_SITE_URL` | after domain | e.g. `https://farmout.com`; falls back to the Vercel production URL |
+
+The site builds and runs without the SMTP vars; only the two forms need them (they show a generic error until set).
+
+## Deploy on Vercel
+1. vercel.com → **Add New… → Project** → import `Olsiii/Farm-Out`. Framework is detected as Next.js; keep the default build settings.
+2. **Settings → Environment Variables**: add the SMTP vars, `QUOTE_TO_EMAIL` and `MAIL_FROM` (Production + Preview).
+3. Deploy. Every push to `main` redeploys production; other branches get preview URLs (previews are `noindex` via `robots.txt`).
+4. **Settings → Domains**: connect the domain, then set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
+5. Send a real test quote and a newsletter sign-up from the live site.
+
+Notes: Node ≥ 20.9 (`engines`). Security headers are set in `next.config.ts`. The form rate limit is in-memory per server instance (fine for launch; move to a shared store such as Upstash if abuse appears).

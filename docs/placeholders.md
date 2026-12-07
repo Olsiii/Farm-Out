@@ -3,7 +3,7 @@
 Everything below is visible on the site as `[PLACEHOLDER …]` or a placeholder link, and must be confirmed before launch.
 
 ## Site settings — `content/site.ts`
-- Domain (`url`, used for canonical URLs and Open Graph) and the `hello@[YOUR-DOMAIN]` email
+- Domain: set `NEXT_PUBLIC_SITE_URL` in Vercel once connected; update the `hello@[YOUR-DOMAIN]` email in `content/site.ts`
 - Calendly / book-a-call URL (`bookingUrl`)
 - LinkedIn URL, Instagram URL
 

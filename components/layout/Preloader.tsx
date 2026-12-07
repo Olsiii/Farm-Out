@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AnimatedMark } from "@/components/motion/AnimatedMark";
 import { markColors } from "@/components/brand/Mark";
 import { INTRO_KEY, markIntroDone } from "@/lib/intro";
+import { site } from "@/content/site";
 
 /** The animation is complete (mark + wordmark + tagline) by ~1.6s; lift shortly after. */
 const VIDEO_LIFT_MS = 2100;
@@ -21,9 +22,16 @@ const HARD_CAP_MS = 4500;
  */
 const INTRO_BG = "#122423";
 
-/** Feather the video edges (logo sits well inside 16–84% x, 33–64% y of the frame). */
-const FEATHER =
-  "linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent)";
+/**
+ * Crop of the 1920×1080 source that holds the leaves + "Farm Out" wordmark
+ * (measured with ffmpeg cropdetect, plus a small margin). The tiny baked-in
+ * tagline below it is left out and rendered as real text instead, so it stays
+ * readable on phones.
+ */
+const CROP = { x: 264, y: 360, w: 1358, h: 288 };
+const SOURCE_W = 1920;
+/** When the tagline appears in the video. */
+const TAGLINE_AT_S = 1.3;
 
 /**
  * First-visit intro (once per session): the brand logo animation plays on
@@ -35,6 +43,7 @@ export function Preloader() {
   const reduce = useReducedMotion();
   const [visible, setVisible] = useState(true);
   const [fallback, setFallback] = useState(false);
+  const [tagline, setTagline] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timers = useRef<number[]>([]);
@@ -85,8 +94,16 @@ export function Preloader() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     let raf = 0;
+    let taglineShown = false;
     const draw = () => {
-      if (v && canvas && ctx && v.readyState >= 2) ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+      if (v && canvas && ctx && v.readyState >= 2) {
+        const k = (v.videoWidth || SOURCE_W) / SOURCE_W;
+        ctx.drawImage(v, CROP.x * k, CROP.y * k, CROP.w * k, CROP.h * k, 0, 0, canvas.width, canvas.height);
+        if (!taglineShown && v.currentTime >= TAGLINE_AT_S) {
+          taglineShown = true;
+          setTagline(true);
+        }
+      }
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
@@ -142,23 +159,24 @@ export function Preloader() {
                 disablePictureInPicture
                 className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0"
               />
-              <canvas
-                ref={canvasRef}
-                width={1280}
-                height={720}
-                className="pointer-events-none h-auto"
-                style={{
-                  width: "clamp(300px, 46vw, 640px)",
-                  mixBlendMode: "lighten",
-                  maskImage: FEATHER,
-                  WebkitMaskImage: FEATHER,
-                  maskComposite: "intersect",
-                  WebkitMaskComposite: "source-in",
-                }}
-              />
+              <div className="flex flex-col items-center">
+                <canvas
+                  ref={canvasRef}
+                  width={CROP.w}
+                  height={CROP.h}
+                  className="pointer-events-none block h-auto"
+                  style={{ width: "min(84vw, 600px)", mixBlendMode: "lighten" }}
+                />
+                <p
+                  className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.42em] text-sage-300 transition-[opacity,transform] duration-700 ease-brand sm:mt-4 sm:text-[13px] md:text-[14px]"
+                  style={{ opacity: tagline ? 1 : 0, transform: tagline ? "none" : "translateY(6px)" }}
+                >
+                  {site.tagline.replace(/\.$/, "")}
+                </p>
+              </div>
             </>
           )}
-          <span className="eyebrow absolute bottom-6 left-1/2 -translate-x-1/2 opacity-60">Click to skip</span>
+          <span className="eyebrow absolute bottom-6 left-1/2 -translate-x-1/2 opacity-60">Skip intro</span>
         </motion.div>
       )}
     </AnimatePresence>
