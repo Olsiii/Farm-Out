@@ -9,7 +9,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const reduce = useReducedMotion();
   if (reduce) return <>{children}</>;
   return (
-    <ReactLenis root options={{ lerp: 0.09, anchors: { offset: -96 }, wheelMultiplier: 1 }}>
+    <ReactLenis root options={{ lerp: 0.09, anchors: { offset: -96 }, allowNestedScroll: true, stopInertiaOnNavigate: true }}>
       {children}
     </ReactLenis>
   );

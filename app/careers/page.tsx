@@ -34,7 +34,7 @@ export default function CareersPage() {
               as="h1"
               id="careers-heading"
               trigger="load"
-              className="display-hero mt-10 max-w-[1100px] md:mt-14"
+              className="display-hero mt-10 max-w-[1100px] !text-[clamp(34px,11.2vw,156px)] md:mt-14"
               lines={careersCopy.headingLines.map((text) => ({ text }))}
             />
             <div className="mt-10 flex flex-wrap items-end justify-between gap-8 md:mt-14">

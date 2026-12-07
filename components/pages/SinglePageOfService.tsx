@@ -46,7 +46,7 @@ export function SinglePageOfService({ service }: { service: Service }) {
               as="h1"
               id="service-heading"
               trigger="load"
-              className="display-hero mt-10 md:mt-14"
+              className="display-hero mt-10 !text-[clamp(44px,12vw,156px)] md:mt-14"
               lines={[{ text: service.title, className: "text-sand-100" }]}
             />
             <div className="mt-10 flex flex-wrap items-end justify-between gap-8 md:mt-14">

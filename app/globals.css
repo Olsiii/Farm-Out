@@ -147,31 +147,39 @@
     background: var(--color-green-900);
     color: var(--color-sand-100);
   }
-  .btn-primary:hover {
-    background: var(--color-green-800);
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background: var(--color-green-800);
+    }
   }
   .btn-light {
     background: var(--color-sand-100);
     color: var(--color-green-900);
   }
-  .btn-light:hover {
-    background: var(--color-sand-200);
+  @media (hover: hover) {
+    .btn-light:hover {
+      background: var(--color-sand-200);
+    }
   }
   .btn-outline {
     background: transparent;
     color: var(--color-green-900);
     border-color: var(--color-green-900);
   }
-  .btn-outline:hover {
-    background: var(--color-sand-200);
+  @media (hover: hover) {
+    .btn-outline:hover {
+      background: var(--color-sand-200);
+    }
   }
   .btn-outline-light {
     background: transparent;
     color: var(--color-sand-100);
     border-color: var(--color-sage-300);
   }
-  .btn-outline-light:hover {
-    border-color: var(--color-sand-100);
+  @media (hover: hover) {
+    .btn-outline-light:hover {
+      border-color: var(--color-sand-100);
+    }
   }
 
   /* Halftone placeholders (stand-in for dithered duotone photos) */
@@ -192,8 +200,10 @@
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
   }
-  .link-underline:hover {
-    text-decoration-thickness: 2px;
+  @media (hover: hover) {
+    .link-underline:hover {
+      text-decoration-thickness: 2px;
+    }
   }
 }
 
@@ -215,11 +225,21 @@
   inset: 0;
   transform: translateY(105%);
 }
-:is(.btn, .roll-host):hover .roll > span:first-child,
+/* Hover only on devices that really hover (avoids "stuck" states after a tap on touch screens) */
+@media (hover: hover) {
+  :is(.btn, .roll-host):hover .roll > span:first-child {
+    transform: translateY(-105%);
+  }
+  :is(.btn, .roll-host):hover .roll > span:last-child {
+    transform: translateY(0);
+  }
+  .btn:hover svg {
+    transform: translateX(3px);
+  }
+}
 :is(.btn, .roll-host):focus-visible .roll > span:first-child {
   transform: translateY(-105%);
 }
-:is(.btn, .roll-host):hover .roll > span:last-child,
 :is(.btn, .roll-host):focus-visible .roll > span:last-child {
   transform: translateY(0);
 }
@@ -227,9 +247,6 @@
 /* Arrow nudge inside buttons */
 .btn svg {
   transition: transform 400ms var(--ease-brand);
-}
-.btn:hover svg {
-  transform: translateX(3px);
 }
 
 /* Preloader: hidden before paint on repeat visits / reduced motion, and a

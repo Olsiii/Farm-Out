@@ -93,6 +93,7 @@ export function Header() {
             <motion.div
               ref={panelRef}
               id="site-menu"
+              data-lenis-prevent
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
